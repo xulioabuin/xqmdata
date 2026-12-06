@@ -16,11 +16,10 @@ win/*.exe
 win/*.err
 win/*.lib
 
-# Deployment copies inside the QMSYS template.
-# The template keeps the master pcode file but the executables are produced by
-# the build scripts (compile-all.sh / link-all.sh / build-utilities.sh).
-qmsys/bin/*.exe
-qmsys/bin/*.dll
+# Deployment copies inside the QMSYS template are kept in the repository so
+# users can install without compiling first. The build scripts regenerate them.
+qmsys/bin/pcode
+
 
 # IDE / workspace files
 .idea/**

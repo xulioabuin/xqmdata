@@ -12,6 +12,7 @@ The installed product does not require MSYS2 to run; MSYS2 is only needed to bui
 
 ### Install from the repository
 
+Precompiled binaries are included in `qmsys/bin/`, so **no compilation is needed to install**.
 Run PowerShell as administrator and execute the installer:
 
 ```powershell

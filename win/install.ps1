@@ -61,13 +61,24 @@ Write-Ok "Directorio: $QmsysDir"
 # Source locations
 $templateDir = Join-Path $ScriptRoot '..\qmsys'
 $objDir      = Join-Path $ScriptRoot 'obj'
-foreach ($p in @($templateDir, $objDir)) {
-  if (-not (Test-Path $p)) { Write-Fail "No se encuentra $p (ejecuta desde win\ del repo, tras compilar)"; exit 1 }
+$binSourceDir = $objDir
+
+# If the build output does not exist, fall back to the precompiled binaries
+# shipped inside the QMSYS template (for users who just clone the repo).
+if (-not (Test-Path $objDir)) {
+  $binSourceDir = Join-Path $templateDir 'bin'
+}
+
+if (-not (Test-Path $templateDir)) { Write-Fail "No se encuentra $templateDir"; exit 1 }
+if (-not (Test-Path $binSourceDir)) {
+  Write-Fail "No se encuentran binarios compilados en $objDir ni en $binSourceDir"
+  Write-Host "Compila antes: compile-all.sh, link-all.sh, build-clientlib.sh, build-utilities.sh"
+  exit 1
 }
 
 $exes = @('qm.exe', 'qmlnxd.exe', 'qmteld.exe', 'xqmclilib.dll', 'qmfix.exe', 'qmconv.exe', 'qmidx.exe', 'qmtic.exe')
 foreach ($e in $exes) {
-  if (-not (Test-Path (Join-Path $objDir $e))) { Write-Fail "Falta $e en $objDir (compila antes: compile-all.sh, link-all.sh, build-clientlib.sh, build-utilities.sh)"; exit 1 }
+  if (-not (Test-Path (Join-Path $binSourceDir $e))) { Write-Fail "Falta $e en $binSourceDir"; exit 1 }
 }
 
 # ---------------------------------------------------- 2. Copy QMSYS template
@@ -87,7 +98,7 @@ Write-Step "Copiando binarios"
 $binDir = Join-Path $QmsysDir 'bin'
 if (-not (Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir -Force | Out-Null }
 foreach ($e in $exes) {
-  Copy-Item (Join-Path $objDir $e) $binDir -Force
+  Copy-Item (Join-Path $binSourceDir $e) $binDir -Force
   Write-Ok "  $e"
 }
 
